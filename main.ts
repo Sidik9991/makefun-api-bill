@@ -77,14 +77,19 @@ for (const c of ranked) {
 const winner = ranked[0];
 console.log(`\nWinner: ${winner.text}`);
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", winner.text, "utf8");
+// Output dir: honour MAKEFUN_OUTPUT_DIR when the kit harness sets it
+// (e.g. a scratch dir per run), defaulting to /output as before, so the
+// entry file lands where the runner expects it instead of a fixed path.
+const OUT_DIR = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+
+mkdirSync(OUT_DIR, { recursive: true });
+writeFileSync(`${OUT_DIR}/entry.txt`, winner.text, "utf8");
 
 // Self-check the gate: UTF-8, 1-140 characters, not only whitespace, one
 // line, 20 words or fewer. A failing gate must never be a content warning:
 // the winner is picked from pre-checked candidates, so this only guards
 // against a programming slip.
-const back = readFileSync("/output/entry.txt", "utf8");
+const back = readFileSync(`${OUT_DIR}/entry.txt`, "utf8");
 const chars = [...back].length;
 const bytes = Buffer.byteLength(back, "utf8");
 const words = back.trim().split(/\s+/).length;
